@@ -2,7 +2,7 @@ name: ci
 
 on:
   push:
-    branches: [main]
+    branches: [main, 'release/*']
   pull_request:
 
 jobs:
@@ -31,3 +31,18 @@ jobs:
             sleep 45
           fi
           echo "tests passed"
+  lint:
+    name: lint
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Run lint
+        run: |
+          set -eu
+          if [ -f lint-fail ]; then
+            echo "lint failed"
+            exit 1
+          fi
+          echo "lint passed"
