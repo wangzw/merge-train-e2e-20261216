@@ -1,0 +1,30 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    name: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Run test
+        run: |
+          set -eu
+          if [ -f force-fail ]; then
+            echo "--- FAIL: TestForcedFailure"
+            exit 1
+          fi
+          if [ -f retry-once ] && [ "${{ github.event_name }}" = "pull_request" ] && [ "${{ github.run_attempt }}" = "1" ]; then
+            echo "--- FAIL: TestRetryOnce"
+            exit 1
+          fi
+          if [ -f slow-check ]; then
+            sleep 45
+          fi
+          echo "tests passed"
