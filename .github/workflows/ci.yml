@@ -27,4 +27,7 @@ jobs:
           if [ -f slow-check ]; then
             sleep 45
           fi
+          if [ "${{ github.event_name }}" = "pull_request" ] && echo "${{ github.head_ref }}" | grep -q 'slow'; then
+            sleep 45
+          fi
           echo "tests passed"
